@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.noteglowtuner.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "NoteBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

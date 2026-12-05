@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "noteglowtuner",
+  "version": "${version}",
+  "name": "NoteGlow Tuner",
+  "description": "音ブロックが鳴ると光る演出と、BlockTuner風のチューナー機能（ピアノGUI・音名表示・MIDI入力）を追加するクライアントMOD。",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.noteglowtuner.NoteGlowTunerClient"]
+  },
+  "mixins": ["noteglowtuner.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
