@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.commands.SharedSuggestionProvider;
 import javax.sound.midi.MidiDevice;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -13,7 +12,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -45,7 +43,7 @@ public class NoteGlowTunerClient implements ClientModInitializer {
 		UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
 			if (!(world instanceof ClientLevel)) return InteractionResult.PASS; // 統合サーバー側の呼び出しは無視
 			if (Tuner.injecting) return InteractionResult.PASS;                 // 自動クリックは素通し
-			if (!Screen.hasControlDown()) return InteractionResult.PASS;
+			if (!Keys.ctrlDown()) return InteractionResult.PASS;
 			if (!(world.getBlockState(hitResult.getBlockPos()).getBlock() instanceof NoteBlock)) return InteractionResult.PASS;
 
 			Minecraft.getInstance().setScreen(new TunerScreen(hitResult.getBlockPos()));
@@ -54,7 +52,7 @@ public class NoteGlowTunerClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Tuner.tick(client);
-			if (client.screen == null && client.player != null && Screen.hasControlDown()) {
+			if (client.screen == null && client.player != null && Keys.ctrlDown()) {
 				Tuner.showNoteName(client);
 			}
 		});
@@ -89,7 +87,13 @@ public class NoteGlowTunerClient implements ClientModInitializer {
 					// /noteglow color <名前|#RRGGBB> … 光る色
 					.then(ClientCommands.literal("color")
 							.then(ClientCommands.argument("color", StringArgumentType.word())
-									.suggests((ctx, builder) -> SharedSuggestionProvider.suggestMatching(COLORS.keySet(), builder))
+									.suggests((ctx, builder) -> {
+										String typed = builder.getRemaining().toLowerCase();
+										for (String name : COLORS.keySet()) {
+											if (name.startsWith(typed)) builder.suggest(name);
+										}
+										return builder.buildFuture();
+									})
 									.executes(ctx -> {
 										String input = StringArgumentType.getString(ctx, "color").toLowerCase();
 										Integer rgb = COLORS.get(input);

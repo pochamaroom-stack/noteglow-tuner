@@ -112,7 +112,7 @@ public final class Tuner {
 		BlockState state = client.level.getBlockState(pos);
 		int note = state.getValue(NoteBlock.NOTE);
 		String instrument = state.getValue(NoteBlock.INSTRUMENT).getSerializedName();
-		client.player.displayClientMessage(
-				Component.literal("♪ " + Notes.name(note) + "  (" + note + ")  [" + instrument + "]"), true);
+		client.gui.setOverlayMessage(
+				Component.literal("♪ " + Notes.name(note) + "  (" + note + ")  [" + instrument + "]"), false);
 	}
 }
